@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>圣诞树下的一堆礼物</title>
-<meta name="description" content="一棵圣诞树，树下堆着很多礼盒。写下想说的话、放上照片，或者留几个空盒子。" />
+<meta name="description" content="一棵圣诞树，树下堆着很多礼盒。写下想说的话，也可以留几个空盒子，拆开看看。" />
 <meta name="theme-color" content="#0b1026" />
 <style>
   :root {
@@ -381,9 +381,6 @@
   .hint { font-size: 11px; color: #93a2c4; line-height: 1.6; }
   .divider { height: 1px; background: rgba(255,255,255,.08); margin: 2px 0; }
 
-  .file-btn { position: relative; overflow: hidden; }
-  .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-
   .selected-card {
     border: 1px dashed rgba(246,201,100,.45);
     border-radius: 12px;
@@ -472,15 +469,6 @@
     white-space: pre-wrap;
     word-break: break-word;
     color: #2a3142;
-  }
-  .card-body img {
-    display: block;
-    max-width: 100%;
-    max-height: 52dvh;
-    margin: 6px auto 10px;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(60, 40, 10, .18);
-    border: 6px solid #fff;
   }
   .card-body.empty-state { text-align: center; padding: 22px 0 10px; }
   .card-body.empty-state .empty-icon { font-size: 46px; display: block; margin-bottom: 10px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.15)); }
@@ -875,21 +863,9 @@
     </div>
     <div class="row">
       <button class="btn primary" id="addTextBtn">放进盒子</button>
+      <button class="btn" id="addEmptyBtn">放个空盒子</button>
     </div>
-
-    <div class="divider"></div>
-
-    <div class="field">
-      <label for="giftImage">放一张照片</label>
-      <div class="row">
-        <label class="btn file-btn">
-          🖼 选图片
-          <input id="giftImage" type="file" accept="image/*" />
-        </label>
-        <button class="btn" id="addEmptyBtn">空盒子</button>
-      </div>
-      <p class="hint">图片会自动压到 720px、优先 WebP，一张大约 20–60 KB。</p>
-    </div>
+    <p class="hint">只放文字：链接通常只有几 KB，发微信、发给 AI 都不会被截断。</p>
 
     <div class="selected-card" id="selectedCard" hidden>
       <strong style="font-size:12px">选中的盒子</strong>
@@ -963,7 +939,7 @@
   <div class="viewer-backdrop" id="shareBackdrop" style="position:absolute;inset:0;background:rgba(4,7,18,.62);backdrop-filter:blur(6px)"></div>
   <div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <h3 id="shareTitle">把这棵树送出去</h3>
-    <p>链接里带着所有礼物，对方打开就能拆。图片会让链接变长，太长的话聊天软件可能会截断。</p>
+    <p>链接里带着所有礼物，对方打开就能拆。文字占的地方很小，发到哪里都不会被截断。</p>
     <textarea id="shareText" readonly></textarea>
     <div class="size-badge" id="shareSize"></div>
     <div class="dialog-actions">
@@ -1207,7 +1183,6 @@
 
   function giftTag(g) {
     if (g.type === "text") return (g.from || "").trim() || (g.text || "").slice(0, 10);
-    if (g.type === "image") return "照片";
     return "空的";
   }
 
@@ -1278,26 +1253,13 @@
     chime(gift.type === "empty");
 
     $("cardTitle").textContent =
-      gift.type === "text" ? ((gift.from || "").trim() ? "写给你的一封信" : "一张小纸条") :
-      gift.type === "image" ? "一张照片" : "一盒空气";
+      gift.type === "text" ? ((gift.from || "").trim() ? "写给你的一封信" : "一张小纸条") : "一盒空气";
     $("cardFrom").textContent = gift.from ? "—— " + gift.from : "";
 
     const body = $("cardBody");
     if (gift.type === "text") {
       body.classList.remove("empty-state");
       body.textContent = gift.text || "";
-    } else if (gift.type === "image") {
-      body.classList.remove("empty-state");
-      body.innerHTML = "";
-      const img = document.createElement("img");
-      img.alt = gift.from ? `${gift.from} 送的照片` : "礼物照片";
-      img.src = gift.src;
-      body.appendChild(img);
-      if (gift.text) {
-        const cap = document.createElement("p");
-        cap.textContent = gift.text;
-        body.appendChild(cap);
-      }
     } else {
       body.classList.add("empty-state");
       body.innerHTML = `
@@ -1456,69 +1418,20 @@
       return;
     }
     card.hidden = false;
-    const label = gift.type === "text" ? (gift.text || "").slice(0, 40)
-      : gift.type === "image" ? "一张照片" : "空盒子";
+    const label = gift.type === "text" ? (gift.text || "").slice(0, 40) : "空盒子";
     $("selectedInfo").textContent = `${gift.from || "匿名"}：${label}`;
-  }
-
-  let webpChecked = null;
-  function webpSupported() {
-    if (webpChecked !== null) return webpChecked;
-    try {
-      const c = document.createElement("canvas");
-      c.width = 1;
-      c.height = 1;
-      webpChecked = c.toDataURL("image/webp").startsWith("data:image/webp");
-    } catch (_) {
-      webpChecked = false;
-    }
-    return webpChecked;
-  }
-
-  function encodeBitmap(bitmap, maxEdge, type, quality) {
-    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
-    const w = Math.max(1, Math.round(bitmap.width * scale));
-    const h = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    return canvas.toDataURL(type, quality);
-  }
-
-  async function compressImage(file) {
-    const bitmap = await createImageBitmap(file);
-    const useWebp = webpSupported();
-    const ladder = useWebp
-      ? [[720, "image/webp", 0.72, 45000], [640, "image/webp", 0.62, 32000], [560, "image/webp", 0.55, 22000], [480, "image/webp", 0.5, 16000]]
-      : [[720, "image/jpeg", 0.72, 55000], [640, "image/jpeg", 0.62, 40000], [560, "image/jpeg", 0.55, 28000], [480, "image/jpeg", 0.5, 20000]];
-    let best = "";
-    try {
-      for (const [edge, type, q, limit] of ladder) {
-        const url = encodeBitmap(bitmap, edge, type, q);
-        best = url;
-        if (url.length <= limit) break;
-      }
-    } finally {
-      if (bitmap.close) bitmap.close();
-    }
-    return { src: best, kb: Math.round(best.length / 1024) };
   }
 
   /* ---------------- 分享 ---------------- */
   function aiText() {
     const lines = [];
     lines.push(`这是一棵圣诞树，树下有 ${state.gifts.length} 个盒子。`);
-    lines.push("打开链接后，点盒子就能拆开。盒子里可能是文字、照片，也可能什么都没有。");
+    lines.push("打开链接后，点盒子就能拆开。盒子里可能是一段话，也可能什么都没有。");
     lines.push("");
     state.gifts.forEach((g, i) => {
       const who = g.from ? `（来自 ${g.from}）` : "";
       if (g.type === "text") {
         lines.push(`${i + 1}. 文字礼物${who}：${g.text}`);
-      } else if (g.type === "image") {
-        lines.push(`${i + 1}. 照片礼物${who}${g.text ? "：" + g.text : ""}`);
       } else {
         lines.push(`${i + 1}. 空盒子${who}`);
       }
@@ -1533,13 +1446,13 @@
 
   async function buildShareLink() {
     const payload = {
-      v: 3,
+      v: 4,
       greeting: state.greeting,
       sub: state.sub,
       note: { text: state.note.text || "", from: state.note.from || "" },
       gifts: state.gifts.map((g) => ({
         id: g.id, type: g.type, color: g.color, text: g.text || "", from: g.from || "",
-        src: g.src || "", createdAt: g.createdAt
+        createdAt: g.createdAt
       }))
     };
     const token = await packPayload(payload);
@@ -1551,14 +1464,11 @@
     try {
       const link = await buildShareLink();
       $("shareText").value = link;
-      const imgCount = state.gifts.filter((g) => g.type === "image").length;
       const tooLong = link.length > MAX_LINK_LEN;
       const kb = Math.round(link.length / 1024);
       $("shareSize").textContent =
-        `${link.length.toLocaleString()} 个字符（约 ${kb} KB）· ${imgCount} 张图片` +
-        (tooLong
-          ? " · 太长了，微信/QQ 很可能会截断，建议删掉一两张图片"
-          : " · 长度正常，可以直接发");
+        `${link.length.toLocaleString()} 个字符（约 ${kb} KB）· ${state.gifts.length} 个盒子` +
+        (tooLong ? " · 有点长，个别聊天软件可能会截断" : " · 长度正常，随便发");
       $("shareSize").style.color = tooLong ? "#ffb4a8" : "#8f9dbd";
       $("shareDialog").hidden = false;
     } catch (e) {
@@ -1588,7 +1498,9 @@
     try {
       const data = await unpackPayload(m[1]);
       if (!data || !Array.isArray(data.gifts)) return false;
-      state.gifts = data.gifts.filter((g) => g && (g.type === "text" || g.type === "image" || g.type === "empty"));
+      const droppedPhotos = data.gifts.filter((g) => g && g.type === "image").length;
+      state.gifts = data.gifts.filter((g) => g && (g.type === "text" || g.type === "empty"));
+      if (droppedPhotos) setTimeout(() => toast(`这条旧链接里有 ${droppedPhotos} 张照片，现在只保留文字盒子`), 900);
       state.greeting = data.greeting || state.greeting;
       state.sub = data.sub || state.sub;
       if (data.note && typeof data.note === "object") {
@@ -1693,20 +1605,6 @@
       toast("放好了一个空盒子");
     });
 
-    $("giftImage").addEventListener("change", async (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      ev.target.value = "";
-      if (!file) return;
-      try {
-        const shot = await compressImage(file);
-        addGift({ type: "image", src: shot.src, text: $("giftText").value.trim(), from: $("giftFrom").value.trim(), color: pickedColor });
-        $("giftText").value = "";
-        toast(`照片已压缩到约 ${shot.kb} KB`);
-      } catch (_) {
-        toast("这张图片读不出来");
-      }
-    });
-
     $("deleteSelectedBtn").addEventListener("click", () => {
       if (!state.selectedId) return;
       removeGift(state.selectedId);
@@ -1715,7 +1613,7 @@
 
     $("editSelectedBtn").addEventListener("click", () => {
       const g = state.gifts.find((x) => x.id === state.selectedId);
-      if (!g || g.type === "image") { toast("图片盒子不能改文字"); return; }
+      if (!g) return;
       $("giftText").value = g.text || "";
       $("giftFrom").value = g.from || "";
       $("giftText").focus();
@@ -1751,7 +1649,9 @@
       if (!file) return;
       try {
         const data = JSON.parse(await file.text());
-        if (Array.isArray(data.gifts)) state.gifts = data.gifts;
+        if (Array.isArray(data.gifts)) {
+          state.gifts = data.gifts.filter((g) => g && (g.type === "text" || g.type === "empty"));
+        }
         if (data.greeting) state.greeting = data.greeting;
         if (data.sub) state.sub = data.sub;
         if (data.note && typeof data.note === "object") {
