@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>圣诞树下的一堆礼物</title>
+<meta name="description" content="一棵圣诞树，树下堆着很多礼盒。写下想说的话、放上照片，或者留几个空盒子。" />
+<meta name="theme-color" content="#0b1026" />
+<style>
+  :root {
+    --night-1: #070b1c;
+    --night-2: #0e1531;
+    --night-3: #1a2246;
+    --snow: #f7fbff;
+    --snow-dim: #c9d6ee;
+    --gold: #f6c964;
+    --gold-deep: #c9902a;
+    --pine-1: #0d4a34;
+    --pine-2: #12684a;
+    --pine-3: #1a8560;
+    --ink: #1c2434;
+    --card: #fffaf0;
+    --card-edge: #efdfc2;
+    --radius: 18px;
+    --shadow-lg: 0 30px 70px rgba(0, 0, 0, .55);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--snow);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #223066 0%, transparent 60%),
+      radial-gradient(900px 500px at 15% 10%, rgba(246, 201, 100, .10) 0%, transparent 55%),
+      linear-gradient(180deg, var(--night-1) 0%, var(--night-2) 45%, var(--night-3) 100%);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 星空与雪 ---------- */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 18%, rgba(255,255,255,.9), transparent 100%),
+      radial-gradient(1.4px 1.4px at 32% 8%, rgba(255,255,255,.75), transparent 100%),
+      radial-gradient(1.8px 1.8px at 68% 14%, rgba(255,255,255,.85), transparent 100%),
+      radial-gradient(1.2px 1.2px at 84% 26%, rgba(255,255,255,.6), transparent 100%),
+      radial-gradient(1.5px 1.5px at 52% 30%, rgba(255,255,255,.5), transparent 100%),
+      radial-gradient(1.3px 1.3px at 8% 42%, rgba(255,255,255,.55), transparent 100%),
+      radial-gradient(1.7px 1.7px at 92% 52%, rgba(255,255,255,.45), transparent 100%),
+      radial-gradient(1.2px 1.2px at 24% 62%, rgba(255,255,255,.35), transparent 100%);
+    animation: twinkle 7s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+  @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+  #snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ---------- 布局 ---------- */
+  .wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1080px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: clamp(10px, 2vh, 22px) 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .headline {
+    text-align: center;
+    margin-bottom: clamp(4px, 1.5vh, 16px);
+  }
+  .headline h1 {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: clamp(22px, 3.6vw, 36px);
+    letter-spacing: .04em;
+    margin: 0;
+    color: #fdf6e3;
+    text-shadow: 0 0 28px rgba(246, 201, 100, .28), 0 3px 18px rgba(0, 0, 0, .6);
+  }
+  .headline p {
+    margin: 8px 0 0;
+    color: var(--snow-dim);
+    font-size: clamp(12px, 1.6vw, 15px);
+    letter-spacing: .08em;
+  }
+
+  /* ---------- 圣诞树 ---------- */
+  .tree-stage {
+    position: relative;
+    width: min(420px, 64vw, 50vh);
+    display: flex;
+    justify-content: center;
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .45));
+  }
+  .tree-sway {
+    width: 100%;
+    transform-origin: 50% 100%;
+    animation: sway 9s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-.5deg); }
+    50% { transform: rotate(.5deg); }
+  }
+  .tree-svg { width: 100%; height: auto; display: block; }
+
+  .light-dot { animation: blink 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .light-dot:nth-child(2n) { animation-delay: .6s; }
+  .light-dot:nth-child(3n) { animation-delay: 1.4s; }
+  .light-dot:nth-child(5n) { animation-delay: 2.1s; }
+  @keyframes blink { 0%, 100% { opacity: .35; } 45% { opacity: 1; } }
+
+  .star-core { animation: starGlow 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes starGlow {
+    0%, 100% { opacity: .92; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+
+  /* ---------- 礼盒堆 ---------- */
+  .pile {
+    position: relative;
+    width: min(620px, 96vw);
+    height: clamp(150px, 21vh, 230px);
+    margin-top: clamp(-64px, -5vw, -20px);
+    z-index: 3;
+  }
+  /* 树下的雪堆，让礼盒有落地感 */
+  .pile::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -18px;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 84px;
+    background: radial-gradient(ellipse at 50% 55%, rgba(226, 238, 255, .11) 0%, rgba(226, 238, 255, .04) 50%, transparent 70%);
+    filter: blur(8px);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .gift {
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform: translateX(-50%) rotate(var(--rot));
+    transform-origin: 50% 100%;
+    transition: transform .28s cubic-bezier(.2, .8, .3, 1), filter .28s;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    animation: pop .45s cubic-bezier(.2, 1.2, .4, 1) backwards;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateX(-50%) translateY(14px) rotate(var(--rot)) scale(.9); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0) rotate(var(--rot)) scale(1); }
+  }
+  .gift:hover, .gift:focus-visible { transform: translateX(-50%) rotate(var(--rot)) translateY(-6px) scale(1.04); z-index: 500 !important; }
+  .gift:focus-visible { filter: drop-shadow(0 0 0 3px rgba(246, 201, 100, .85)); }
+  .gift:hover .box-shine { opacity: .55; }
+
+  .box, .lid {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    border-radius: 6px 6px 8px 8px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,0) 38%),
+      linear-gradient(180deg, var(--c1) 0%, var(--c2) 100%);
+    box-shadow: inset 0 -10px 16px rgba(0,0,0,.28), inset 0 2px 0 rgba(255,255,255,.28);
+  }
+  .box {
+    bottom: 0;
+    height: calc(var(--h) - 18px);
+    z-index: 1;
+    box-shadow:
+      inset -8px 0 14px rgba(0,0,0,.22),
+      inset 8px 0 12px rgba(255,255,255,.1),
+      inset 0 -10px 16px rgba(0,0,0,.3),
+      inset 0 2px 0 rgba(255,255,255,.25);
+  }
+  .lid {
+    left: -3%;
+    width: 106%;
+    bottom: calc(var(--h) - 24px);
+    height: 21px;
+    border-radius: 5px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.08) 55%, rgba(0,0,0,.12) 100%),
+      linear-gradient(180deg, var(--c1) 0%, var(--c2) 100%);
+    box-shadow: 0 5px 10px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.5);
+    transition: transform .45s cubic-bezier(.34, 1.4, .5, 1), opacity .3s;
+    transform-origin: 50% 100%;
+    z-index: 2;
+  }
+  .gift.open .lid {
+    transform: translateY(-26px) rotateX(-104deg) rotate(-8deg) scale(.94);
+  }
+
+  .ribbon-v, .ribbon-h {
+    position: absolute;
+    background: linear-gradient(180deg, var(--ribbon-1), var(--ribbon-2));
+    box-shadow: 0 0 0 1px rgba(0,0,0,.12) inset;
+  }
+  .ribbon-v { top: 0; bottom: 0; left: 50%; width: 14%; transform: translateX(-50%); border-radius: 2px; }
+  .ribbon-h { left: 0; right: 0; top: 38%; height: 13%; border-radius: 2px; }
+  .lid .ribbon-v { width: 15%; }
+  .bow {
+    position: absolute;
+    left: 50%;
+    top: -16px;
+    width: 44%;
+    height: 24px;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(ellipse 44% 60% at 24% 58%, var(--ribbon-1) 94%, transparent 100%),
+      radial-gradient(ellipse 44% 60% at 76% 58%, var(--ribbon-1) 94%, transparent 100%),
+      radial-gradient(circle at 50% 58%, var(--ribbon-2) 0 26%, transparent 30%);
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  }
+  .box-shine {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 45%, transparent 60%);
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+  .gift-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 86%;
+    height: 12px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.5) 0%, transparent 72%);
+    z-index: 0;
+  }
+
+  .gift-tag {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--h) - 4px);
+    transform: translateX(-50%) rotate(-2deg);
+    font-size: 10px;
+    line-height: 1;
+    padding: 3px 7px 4px;
+    background: #fff8e7;
+    color: #7a4b12;
+    border-radius: 3px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    white-space: nowrap;
+    max-width: 120%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .gift.editable .gift-tag { opacity: 1; }
+
+  /* ---------- 顶部工具条 ---------- */
+  .toolbar {
+    position: fixed;
+    top: max(14px, env(safe-area-inset-top));
+    right: 14px;
+    z-index: 60;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .btn {
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(14, 21, 49, .72);
+    backdrop-filter: blur(10px);
+    color: var(--snow);
+    cursor: pointer;
+    transition: transform .15s, background .2s, border-color .2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(28, 38, 80, .9); border-color: rgba(246,201,100,.5); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn.primary {
+    background: linear-gradient(180deg, #f6c964, #d79b2b);
+    color: #2a1a03;
+    border-color: rgba(255,255,255,.5);
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(214, 155, 43, .35);
+  }
+  .btn.ghost { background: transparent; }
+  .btn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(246,201,100,.25) inset; }
+
+  /* ---------- 编辑面板 ---------- */
+  .panel {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    width: min(360px, calc(100vw - 32px));
+    z-index: 70;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,.14);
+    background: linear-gradient(180deg, rgba(20, 28, 60, .96), rgba(12, 18, 40, .98));
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(16px);
+    overflow: hidden;
+    transform-origin: 100% 100%;
+    transition: transform .28s cubic-bezier(.2,.9,.3,1), opacity .2s;
+  }
+  .panel[hidden] { display: none; }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .panel-head h2 { font-size: 14px; margin: 0; letter-spacing: .06em; color: #ffe9b8; }
+  .panel-body { padding: 14px 16px 16px; display: grid; gap: 12px; max-height: min(56vh, 520px); overflow: auto; }
+
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 12px; color: var(--snow-dim); letter-spacing: .04em; }
+  .field input[type="text"], .field textarea {
+    font: inherit;
+    font-size: 14px;
+    color: #0f1729;
+    background: #fdf7ea;
+    border: 1px solid #e6d6b6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    resize: vertical;
+    width: 100%;
+  }
+  .field textarea { min-height: 84px; line-height: 1.5; }
+  .field input:focus, .field textarea:focus { outline: 2px solid rgba(246,201,100,.7); outline-offset: 1px; }
+
+  .swatches { display: flex; gap: 8px; }
+  .swatch {
+    width: 26px; height: 26px; border-radius: 8px; cursor: pointer;
+    border: 2px solid transparent; padding: 0;
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,.25);
+  }
+  .swatch[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px rgba(246,201,100,.8); }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1 1 auto; justify-content: center; }
+
+  .hint { font-size: 11px; color: #93a2c4; line-height: 1.6; }
+  .divider { height: 1px; background: rgba(255,255,255,.08); margin: 2px 0; }
+
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .selected-card {
+    border: 1px dashed rgba(246,201,100,.45);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #ffe9b8;
+    display: grid;
+    gap: 8px;
+  }
+  .selected-card p { margin: 0; color: #cfd8ee; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- 查看礼物 ---------- */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+  .viewer[hidden] { display: none; }
+  .viewer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 7, 18, .62);
+    backdrop-filter: blur(6px);
+    animation: fade .25s ease;
+  }
+  @keyframes fade { from { opacity: 0; } }
+
+  .gift-card {
+    position: relative;
+    width: min(540px, 100%);
+    max-height: min(76dvh, 720px);
+    background: linear-gradient(180deg, #fffefb 0%, #fdf6e7 100%);
+    color: var(--ink);
+    border-radius: 20px;
+    padding: 34px 30px 26px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255,255,255,.6) inset;
+    transform-origin: 50% 90%;
+    animation: cardIn .42s cubic-bezier(.2, 1.05, .35, 1);
+    overflow: auto;
+    border: 1px solid #e6d3ae;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(26px) scale(.92); }
+    to { opacity: 1; transform: none; }
+  }
+  .gift-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 7px;
+    background: repeating-linear-gradient(90deg, #b3382c 0 16px, #f6c964 16px 32px);
+    border-radius: 20px 20px 0 0;
+    opacity: .9;
+    pointer-events: none;
+  }
+  .gift-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px rgba(120, 80, 20, .08) inset;
+    pointer-events: none;
+  }
+  .card-kicker {
+    font-size: 11px;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: #a9812f;
+    margin: 0 0 10px;
+  }
+  .card-title {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: clamp(20px, 4vw, 26px);
+    margin: 0 0 6px;
+    line-height: 1.35;
+  }
+  .card-from { font-size: 12px; color: #8a6a2f; margin: 0 0 18px; }
+  .card-body {
+    font-size: 16px;
+    line-height: 1.85;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #2a3142;
+  }
+  .card-body img {
+    display: block;
+    max-width: 100%;
+    max-height: 52dvh;
+    margin: 6px auto 10px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(60, 40, 10, .18);
+    border: 6px solid #fff;
+  }
+  .card-body.empty-state { text-align: center; padding: 22px 0 10px; }
+  .card-body.empty-state .empty-icon { font-size: 46px; display: block; margin-bottom: 10px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.15)); }
+  .card-body.empty-state .empty-title { font-family: Georgia, "Songti SC", serif; font-size: 22px; color: #4a3a1c; }
+  .card-body.empty-state .empty-sub { font-size: 13px; color: #8d7a56; margin-top: 8px; }
+  .card-foot { margin-top: 22px; display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .card-foot .date { font-size: 11px; color: #9c8154; letter-spacing: .1em; }
+  .card-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(120, 90, 40, .18);
+    background: rgba(255, 255, 255, .7);
+    color: #6b5326;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .card-close:hover { background: #fff; }
+
+  /* ---------- 分享面板 ---------- */
+  .dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+  .dialog[hidden] { display: none; }
+  .dialog-panel {
+    position: relative;
+    width: min(600px, 100%);
+    background: #101733;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+    display: grid;
+    gap: 12px;
+    animation: cardIn .3s ease;
+  }
+  .dialog-panel h3 { margin: 0; font-size: 16px; color: #ffe9b8; letter-spacing: .05em; }
+  .dialog-panel p { margin: 0; font-size: 12px; color: #a9b6d6; line-height: 1.7; }
+  .dialog-panel textarea {
+    width: 100%;
+    min-height: 92px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    background: #0a0f22;
+    color: #cfe0ff;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    padding: 10px;
+    resize: vertical;
+    word-break: break-all;
+  }
+  .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .size-badge { font-size: 11px; color: #8f9dbd; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 20px);
+    background: rgba(10, 16, 34, .94);
+    border: 1px solid rgba(246, 201, 100, .5);
+    color: #ffe9b8;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    z-index: 120;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .tip {
+    margin-top: 26px;
+    font-size: 12px;
+    color: #8f9dbd;
+    text-align: center;
+    line-height: 2;
+    letter-spacing: .04em;
+  }
+  .tip kbd {
+    font: inherit;
+    color: #ffe9b8;
+    background: rgba(246, 201, 100, .12);
+    border: 1px solid rgba(246, 201, 100, .3);
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+
+  .share-banner {
+    margin: 0 auto 14px;
+    font-size: 12px;
+    color: #ffe9b8;
+    background: rgba(246, 201, 100, .12);
+    border: 1px solid rgba(246, 201, 100, .35);
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .share-banner[hidden] { display: none; }
+
+  @media (max-width: 640px) {
+    .toolbar { left: auto; right: 10px; max-width: calc(100vw - 20px); gap: 6px; }
+    .toolbar .btn { padding: 9px 12px; font-size: 12px; }
+    .panel { left: 12px; right: 12px; width: auto; bottom: 12px; }
+    .wrap { padding-top: 64px; }
+    .pile { height: 186px; }
+    .gift-card { padding: 30px 20px 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tree-sway, .light-dot, .star-core, .stars, .gift { animation: none !important; }
+    .gift, .lid, .gift-card, .dialog-panel { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="headline">
+    <h1 id="greeting">圣诞快乐</h1>
+    <p id="subGreeting">树下堆着的每一个盒子，都藏着一点心意</p>
+  </header>
+
+  <p class="share-banner" id="shareBanner" hidden>这是一棵别人送来的圣诞树，盒子里的礼物是留给你的</p>
+
+  <div class="tree-stage" aria-hidden="true">
+    <div class="tree-sway">
+      <svg class="tree-svg" viewBox="0 0 400 500" role="img" aria-label="一棵挂满彩灯的圣诞树">
+        <defs>
+          <linearGradient id="tier1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a8560"/><stop offset="1" stop-color="#0d4a34"/>
+          </linearGradient>
+          <linearGradient id="tier2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a8560"/><stop offset="1" stop-color="#0c4531"/>
+          </linearGradient>
+          <linearGradient id="tier3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c8f66"/><stop offset="1" stop-color="#0b3e2c"/>
+          </linearGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6b4423"/><stop offset="1" stop-color="#3f2714"/>
+          </linearGradient>
+          <radialGradient id="starGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fffbe8"/><stop offset="55%" stop-color="#f6c964"/><stop offset="100%" stop-color="#c9902a"/>
+          </radialGradient>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2.4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 树干 -->
+        <rect x="184" y="450" width="32" height="48" rx="6" fill="url(#trunkGrad)"/>
+
+        <!-- 三层树冠 -->
+        <path d="M200 92 C184 132 156 178 130 214 L152 230 L174 210 L200 232 L226 210 L248 230 L270 214 C244 178 216 132 200 92 Z" fill="url(#tier3)"/>
+        <path d="M200 178 C176 232 128 288 88 330 L112 348 L142 326 L172 350 L202 328 L232 350 L262 326 L292 348 L316 330 C276 288 224 232 200 178 Z" fill="url(#tier2)"/>
+        <path d="M200 262 C170 330 108 396 40 446 L72 466 L106 442 L142 468 L178 444 L214 468 L250 442 L284 466 L318 444 L362 446 C294 396 232 330 200 262 Z" fill="url(#tier1)"/>
+
+        <!-- 雪挂 -->
+        <path d="M130 214 L152 230 L174 210 L200 232 L226 210 L248 230 L270 214" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M88 330 L112 348 L142 326 L172 350 L202 328 L232 350 L262 326 L292 348 L316 330" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M40 446 L72 466 L106 442 L142 468 L178 444 L214 468 L250 442 L284 466 L318 444 L362 446" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 彩灯 -->
+        <g filter="url(#softGlow)">
+          <circle class="light-dot" cx="180" cy="196" r="4.5" fill="#ffd166"/>
+          <circle class="light-dot" cx="222" cy="214" r="4" fill="#ef476f"/>
+          <circle class="light-dot" cx="152" cy="262" r="5" fill="#7bdff2"/>
+          <circle class="light-dot" cx="248" cy="268" r="4.5" fill="#ffd166"/>
+          <circle class="light-dot" cx="200" cy="300" r="5" fill="#ef476f"/>
+          <circle class="light-dot" cx="128" cy="352" r="4.5" fill="#7bdff2"/>
+          <circle class="light-dot" cx="272" cy="356" r="4.5" fill="#ffd166"/>
+          <circle class="light-dot" cx="168" cy="402" r="5" fill="#ef476f"/>
+          <circle class="light-dot" cx="232" cy="414" r="5" fill="#7bdff2"/>
+          <circle class="light-dot" cx="300" cy="398" r="4.5" fill="#ffd166"/>
+        </g>
+
+        <!-- 装饰球 -->
+        <g>
+          <circle cx="168" cy="242" r="8" fill="#c0392b"/><circle cx="165" cy="239" r="2.4" fill="rgba(255,255,255,.7)"/>
+          <circle cx="240" cy="258" r="7" fill="#f6c964"/><circle cx="237.5" cy="255.5" r="2" fill="rgba(255,255,255,.75)"/>
+          <circle cx="200" cy="318" r="8" fill="#e8eefc"/><circle cx="197" cy="315" r="2.4" fill="rgba(255,255,255,.85)"/>
+          <circle cx="120" cy="378" r="7" fill="#c0392b"/><circle cx="117.5" cy="375.5" r="2" fill="rgba(255,255,255,.7)"/>
+          <circle cx="280" cy="392" r="7" fill="#f6c964"/><circle cx="277.5" cy="389.5" r="2" fill="rgba(255,255,255,.75)"/>
+          <circle cx="200" cy="430" r="8" fill="#7bdff2"/><circle cx="197" cy="427" r="2.4" fill="rgba(255,255,255,.8)"/>
+        </g>
+
+        <!-- 星星 -->
+        <g filter="url(#glow)">
+          <polygon class="star-core" points="200,20 208.8,50.6 240.8,50.6 215,68.4 224.6,99 200,81.2 175.4,99 185,68.4 159.2,50.6 191.2,50.6"
+                   fill="url(#starGrad)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="pile" id="pile" aria-label="树下的礼盒"></div>
+
+  <p class="tip">
+    点一个盒子把它拆开 · <kbd>E</kbd> 编辑 · <kbd>S</kbd> 分享
+  </p>
+</div>
+
+<div class="toolbar">
+  <button class="btn" id="editBtn" aria-pressed="false" title="编辑礼盒 (E)">✎ 编辑</button>
+  <button class="btn primary" id="shareBtn" title="生成分享链接 (S)">🔗 分享</button>
+  <button class="btn ghost" id="soundBtn" aria-pressed="true" title="开关声音">🔔</button>
+</div>
+
+<aside class="panel" id="panel" hidden>
+  <div class="panel-head">
+    <h2 id="panelTitle">装饰这棵树</h2>
+    <button class="btn ghost" id="panelClose" aria-label="收起面板">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="field">
+      <label for="giftText">写点什么</label>
+      <textarea id="giftText" maxlength="2000" placeholder="想对拆礼物的人说的话……"></textarea>
+    </div>
+    <div class="field">
+      <label for="giftFrom">署名（可选）</label>
+      <input id="giftFrom" type="text" maxlength="40" placeholder="比如：圣诞老人" />
+    </div>
+    <div class="field">
+      <label id="colorLabel">盒子的颜色</label>
+      <div class="swatches" id="swatches" role="group" aria-labelledby="colorLabel"></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="addTextBtn">放进盒子</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label for="giftImage">放一张照片</label>
+      <div class="row">
+        <label class="btn file-btn">
+          🖼 选图片
+          <input id="giftImage" type="file" accept="image/*" />
+        </label>
+        <button class="btn" id="addEmptyBtn">空盒子</button>
+      </div>
+      <p class="hint">图片会自动缩小，控制分享链接的长度。</p>
+    </div>
+
+    <div class="selected-card" id="selectedCard" hidden>
+      <strong style="font-size:12px">选中的盒子</strong>
+      <p id="selectedInfo"></p>
+      <div class="row">
+        <button class="btn" id="editSelectedBtn">改文字</button>
+        <button class="btn" id="deleteSelectedBtn">删掉</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <button class="btn" id="clearBtn">清空重来</button>
+      <button class="btn" id="importBtn">导入 JSON</button>
+      <button class="btn" id="exportBtn">导出 JSON</button>
+    </div>
+    <input id="importFile" type="file" accept="application/json" hidden />
+    <p class="hint">编辑模式下，点树下的盒子可以选中它。</p>
+  </div>
+</aside>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-backdrop" id="viewerBackdrop"></div>
+  <article class="gift-card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <button class="card-close" id="cardClose" aria-label="关上盒子">✕</button>
+    <p class="card-kicker">A gift for you</p>
+    <h2 class="card-title" id="cardTitle"></h2>
+    <p class="card-from" id="cardFrom"></p>
+    <div class="card-body" id="cardBody"></div>
+    <div class="card-foot">
+      <span class="date" id="cardDate"></span>
+      <button class="btn" id="cardNext">拆下一个 →</button>
+    </div>
+  </article>
+</div>
+
+<div class="dialog" id="shareDialog" hidden>
+  <div class="viewer-backdrop" id="shareBackdrop" style="position:absolute;inset:0;background:rgba(4,7,18,.62);backdrop-filter:blur(6px)"></div>
+  <div class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h3 id="shareTitle">把这棵树送出去</h3>
+    <p>链接里带着所有礼物，对方打开就能拆。图片会让链接变长，太长的话聊天软件可能会截断。</p>
+    <textarea id="shareText" readonly></textarea>
+    <div class="size-badge" id="shareSize"></div>
+    <div class="dialog-actions">
+      <button class="btn" id="copyLinkBtn">复制链接</button>
+      <button class="btn" id="copyAiBtn">复制给 AI 的说明</button>
+      <button class="btn ghost" id="shareClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "xmas-gifts-v2";
+  const MAX_IMAGE_EDGE = 900;
+  const MAX_LINK_LEN = 60000;
+
+  const PALETTE = [
+    { id: "red",    c1: "#d1493c", c2: "#8e261c", r1: "#f6c964", r2: "#c9902a", label: "红" },
+    { id: "green",  c1: "#1d7a52", c2: "#0c4a2f", r1: "#f3e3c3", r2: "#d9c193", label: "绿" },
+    { id: "gold",   c1: "#e8b64a", c2: "#ad7317", r1: "#c0392b", r2: "#8e261c", label: "金" },
+    { id: "cream",  c1: "#f3e6cc", c2: "#cfb891", r1: "#b3382c", r2: "#8a2117", label: "米" },
+    { id: "blue",   c1: "#3a63b8", c2: "#1f3a76", r1: "#e8eefc", r2: "#b9c8ea", label: "蓝" }
+  ];
+
+  const state = {
+    gifts: [],
+    greeting: "圣诞快乐",
+    sub: "树下堆着的每一个盒子，都藏着一点心意",
+    edit: false,
+    selectedId: null,
+    sound: true,
+    fromShare: false
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const pile = $("pile");
+
+  /* ---------------- 工具 ---------------- */
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  function toast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function paletteOf(id) {
+    return PALETTE.find((p) => p.id === id) || PALETTE[0];
+  }
+
+  function b64urlEncode(bytes) {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64urlDecode(str) {
+    const pad = str.length % 4 ? "=".repeat(4 - (str.length % 4)) : "";
+    const bin = atob(str.replace(/-/g, "+").replace(/_/g, "/") + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function packPayload(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (typeof CompressionStream === "function") {
+      try {
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+        const buf = await new Response(stream).arrayBuffer();
+        return "1" + b64urlEncode(new Uint8Array(buf));
+      } catch (_) { /* 落到未压缩 */ }
+    }
+    return "0" + b64urlEncode(raw);
+  }
+
+  async function unpackPayload(token) {
+    const mode = token[0];
+    const bytes = b64urlDecode(token.slice(1));
+    let raw = bytes;
+    if (mode === "1") {
+      if (typeof DecompressionStream !== "function") throw new Error("no-decompress");
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      raw = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(raw));
+  }
+
+  /* ---------------- 礼盒数据 ---------------- */
+  function newId() {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  function addGift(gift) {
+    state.gifts.push(Object.assign({ id: newId(), color: "red", createdAt: Date.now() }, gift));
+    save();
+    render();
+  }
+
+  function removeGift(id) {
+    state.gifts = state.gifts.filter((g) => g.id !== id);
+    if (state.selectedId === id) state.selectedId = null;
+    save();
+    render();
+    syncSelectedCard();
+  }
+
+  function updateGiftText(id, text, from) {
+    const g = state.gifts.find((x) => x.id === id);
+    if (!g) return;
+    g.text = text;
+    g.from = from || "";
+    save();
+    render();
+    syncSelectedCard();
+  }
+
+  function save() {
+    if (state.fromShare) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        gifts: state.gifts, greeting: state.greeting, sub: state.sub, sound: state.sound
+      }));
+    } catch (_) { /* 配额满了就先不管 */ }
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (Array.isArray(data.gifts)) state.gifts = data.gifts;
+      if (data.greeting) state.greeting = data.greeting;
+      if (data.sub) state.sub = data.sub;
+      if (typeof data.sound === "boolean") state.sound = data.sound;
+    } catch (_) { /* 坏数据当空树 */ }
+  }
+
+  /* ---------------- 布局与渲染 ---------------- */
+  function pseudo(n, seed) {
+    const x = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function computeLayout(count) {
+    const rowCount = Math.max(1, Math.min(4, Math.ceil(count / 3)));
+    const rows = [];
+    let left = count;
+    for (let r = 0; r < rowCount; r++) {
+      const remainingRows = rowCount - r;
+      const size = Math.ceil(left / remainingRows);
+      rows.push(size);
+      left -= size;
+    }
+    const gapPx = 34;
+    const scale = Math.min(1, Math.max(0.62, (window.innerWidth - 32) / 620));
+    const items = [];
+    let index = 0;
+    for (let r = 0; r < rows.length; r++) {
+      const n = rows[r];
+      for (let j = 0; j < n; j++) {
+        const back = r === 0 && rows.length > 1;
+        const spread = Math.max(22, 34 - r * 3);
+        const center = 50;
+        const offset = n === 1 ? 0 : (j / (n - 1) - 0.5) * spread;
+        const jitter = (pseudo(index, 3) - 0.5) * (back ? 9 : 5);
+        const x = Math.max(6, Math.min(94, center + offset + jitter));
+        const bottom = (rows.length - 1 - r) * gapPx;
+        const w = Math.round((78 + pseudo(index, 7) * 32) * scale);
+        const h = Math.round(w * (0.78 + pseudo(index, 11) * 0.14));
+        const rot = (pseudo(index, 13) - 0.5) * 12;
+        items.push({ x, bottom, w, h, rot, z: r * 10 + j });
+        index++;
+      }
+    }
+    return items;
+  }
+
+  function giftTag(g) {
+    if (g.type === "text") return (g.from || "").trim() || (g.text || "").slice(0, 10);
+    if (g.type === "image") return "照片";
+    return "空的";
+  }
+
+  function render() {
+    $("greeting").textContent = state.greeting;
+    $("subGreeting").textContent = state.sub;
+    document.title = state.greeting + " · 圣诞树下的一堆礼物";
+
+    const layout = computeLayout(state.gifts.length);
+    pile.innerHTML = "";
+    state.gifts.forEach((g, i) => {
+      const pos = layout[i] || { x: 50, bottom: 0, w: 72, h: 60, rot: 0, z: 1 };
+      const p = paletteOf(g.color);
+      const btn = document.createElement("button");
+      btn.className = "gift" + (state.edit ? " editable" : "");
+      btn.type = "button";
+      btn.dataset.id = g.id;
+      btn.style.cssText =
+        `--w:${pos.w}px;--h:${pos.h}px;--rot:${pos.rot.toFixed(2)}deg;` +
+        `--c1:${p.c1};--c2:${p.c2};--ribbon-1:${p.r1};--ribbon-2:${p.r2};` +
+        `left:${pos.x}%;bottom:${pos.bottom + 8}px;z-index:${pos.z}`;
+      btn.setAttribute("aria-label", `礼盒 ${i + 1}：${giftTag(g)}`);
+
+      btn.innerHTML = `
+        <span class="gift-shadow"></span>
+        <span class="box"><span class="ribbon-v"></span><span class="ribbon-h"></span><span class="box-shine"></span></span>
+        <span class="lid"><span class="ribbon-v"></span><span class="bow"></span></span>
+        <span class="gift-tag">${escapeHtml(giftTag(g))}</span>
+      `;
+
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (state.edit) {
+          state.selectedId = g.id;
+          syncSelectedCard();
+          return;
+        }
+        openGift(g.id, btn);
+      });
+      pile.appendChild(btn);
+    });
+  }
+
+  /* ---------------- 打开礼物 ---------------- */
+  let currentOpenId = null;
+
+  function openGift(id, btnEl) {
+    const gift = state.gifts.find((g) => g.id === id);
+    if (!gift) return;
+    currentOpenId = id;
+    if (btnEl) btnEl.classList.add("open");
+    chime(gift.type === "empty");
+
+    $("cardTitle").textContent =
+      gift.type === "text" ? ((gift.from || "").trim() ? "写给你的一封信" : "一张小纸条") :
+      gift.type === "image" ? "一张照片" : "一盒空气";
+    $("cardFrom").textContent = gift.from ? "—— " + gift.from : "";
+
+    const body = $("cardBody");
+    if (gift.type === "text") {
+      body.classList.remove("empty-state");
+      body.textContent = gift.text || "";
+    } else if (gift.type === "image") {
+      body.classList.remove("empty-state");
+      body.innerHTML = "";
+      const img = document.createElement("img");
+      img.alt = gift.from ? `${gift.from} 送的照片` : "礼物照片";
+      img.src = gift.src;
+      body.appendChild(img);
+      if (gift.text) {
+        const cap = document.createElement("p");
+        cap.textContent = gift.text;
+        body.appendChild(cap);
+      }
+    } else {
+      body.classList.add("empty-state");
+      body.innerHTML = `
+        <span class="empty-icon">📦</span>
+        <div class="empty-title">这个盒子是空的</div>
+        <div class="empty-sub">${state.edit ? "要往里面放点东西吗？" : "不过空盒子本身，也算一份礼物吧"}</div>
+      `;
+    }
+
+    const d = new Date(gift.createdAt || Date.now());
+    $("cardDate").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+    $("viewer").hidden = false;
+    $("cardClose").focus({ preventScroll: true });
+  }
+
+  function closeGift() {
+    $("viewer").hidden = true;
+    document.querySelectorAll(".gift.open").forEach((el) => el.classList.remove("open"));
+    currentOpenId = null;
+  }
+
+  function openNextGift() {
+    if (!state.gifts.length) return closeGift();
+    const idx = state.gifts.findIndex((g) => g.id === currentOpenId);
+    const next = state.gifts[(idx + 1) % state.gifts.length];
+    const btn = pile.querySelector(`.gift[data-id="${next.id}"]`);
+    closeGift();
+    setTimeout(() => openGift(next.id, btn), 160);
+  }
+
+  /* ---------------- 声音 ---------------- */
+  let audioCtx = null;
+  function chime(isEmpty) {
+    if (!state.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const notes = isEmpty ? [392, 329.63] : [523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isEmpty ? "sine" : "triangle";
+        osc.frequency.value = freq;
+        const t = audioCtx.currentTime + i * 0.09;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.09, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.62);
+      });
+    } catch (_) { /* 没有音频就算了 */ }
+  }
+
+  /* ---------------- 编辑面板 ---------------- */
+  let pickedColor = "red";
+
+  function buildSwatches() {
+    const box = $("swatches");
+    box.innerHTML = "";
+    PALETTE.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch";
+      b.style.background = `linear-gradient(180deg, ${p.c1}, ${p.c2})`;
+      b.setAttribute("aria-label", p.label);
+      b.setAttribute("aria-pressed", String(p.id === pickedColor));
+      b.addEventListener("click", () => {
+        pickedColor = p.id;
+        buildSwatches();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function setEditMode(on) {
+    state.edit = on;
+    $("editBtn").setAttribute("aria-pressed", String(on));
+    $("panel").hidden = !on;
+    $("panelTitle").textContent = on ? "装饰这棵树" : "";
+    if (!on) {
+      state.selectedId = null;
+      syncSelectedCard();
+    }
+    render();
+  }
+
+  function syncSelectedCard() {
+    const card = $("selectedCard");
+    const gift = state.gifts.find((g) => g.id === state.selectedId);
+    if (!gift || !state.edit) {
+      card.hidden = true;
+      pile.querySelectorAll(".gift.selected").forEach((el) => el.classList.remove("selected"));
+      return;
+    }
+    card.hidden = false;
+    const label = gift.type === "text" ? (gift.text || "").slice(0, 40)
+      : gift.type === "image" ? "一张照片" : "空盒子";
+    $("selectedInfo").textContent = `${gift.from || "匿名"}：${label}`;
+  }
+
+  async function fileToCompressedDataUrl(file) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close && bitmap.close();
+    let url = canvas.toDataURL("image/jpeg", 0.78);
+    if (url.length > 260000) url = canvas.toDataURL("image/jpeg", 0.6);
+    return url;
+  }
+
+  /* ---------------- 分享 ---------------- */
+  function aiText() {
+    const lines = [];
+    lines.push(`这是一棵圣诞树，树下有 ${state.gifts.length} 个盒子。`);
+    lines.push("打开链接后，点盒子就能拆开。盒子里可能是文字、照片，也可能什么都没有。");
+    lines.push("");
+    state.gifts.forEach((g, i) => {
+      const who = g.from ? `（来自 ${g.from}）` : "";
+      if (g.type === "text") {
+        lines.push(`${i + 1}. 文字礼物${who}：${g.text}`);
+      } else if (g.type === "image") {
+        lines.push(`${i + 1}. 照片礼物${who}${g.text ? "：" + g.text : ""}`);
+      } else {
+        lines.push(`${i + 1}. 空盒子${who}`);
+      }
+    });
+    return lines.join("\n");
+  }
+
+  async function buildShareLink() {
+    const payload = {
+      v: 2,
+      greeting: state.greeting,
+      sub: state.sub,
+      gifts: state.gifts.map((g) => ({
+        id: g.id, type: g.type, color: g.color, text: g.text || "", from: g.from || "",
+        src: g.src || "", createdAt: g.createdAt
+      }))
+    };
+    const token = await packPayload(payload);
+    const base = location.origin === "null" ? location.href.split("#")[0] : location.origin + location.pathname;
+    return base + "#g=" + token;
+  }
+
+  async function showShare() {
+    try {
+      const link = await buildShareLink();
+      $("shareText").value = link;
+      const tooLong = link.length > MAX_LINK_LEN;
+      $("shareSize").textContent = `${link.length.toLocaleString()} 个字符` + (tooLong ? " · 太长了，建议减少或压缩图片" : "");
+      $("shareDialog").hidden = false;
+    } catch (e) {
+      toast("生成链接失败：" + (e.message || e));
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      const ta = $("shareText");
+      const old = ta.value;
+      ta.value = text;
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.value = old;
+      return ok;
+    }
+  }
+
+  /* ---------------- 分享链接读取 ---------------- */
+  async function loadFromHash() {
+    const m = location.hash.match(/[#&]g=([A-Za-z0-9\-_]+)/);
+    if (!m) return false;
+    try {
+      const data = await unpackPayload(m[1]);
+      if (!data || !Array.isArray(data.gifts)) return false;
+      state.gifts = data.gifts.filter((g) => g && (g.type === "text" || g.type === "image" || g.type === "empty"));
+      state.greeting = data.greeting || state.greeting;
+      state.sub = data.sub || state.sub;
+      state.fromShare = true;
+      $("shareBanner").hidden = false;
+      return true;
+    } catch (e) {
+      toast("这个链接里的礼物读不出来");
+      return false;
+    }
+  }
+
+  /* ---------------- 雪花 ---------------- */
+  function initSnow() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = $("snow");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+    let raf = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.round(Math.min(150, window.innerWidth / 9));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 0.6 + Math.random() * 2.1,
+        vy: 0.25 + Math.random() * 0.85,
+        vx: -0.25 + Math.random() * 0.5,
+        o: 0.25 + Math.random() * 0.6,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function frame(t) {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin((t / 2600) + f.phase) * 0.25;
+        if (f.y > window.innerHeight + 4) { f.y = -6; f.x = Math.random() * window.innerWidth; }
+        if (f.x < -6) f.x = window.innerWidth + 6;
+        if (f.x > window.innerWidth + 6) f.x = -6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${f.o})`;
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+    raf = requestAnimationFrame(frame);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) cancelAnimationFrame(raf);
+      else raf = requestAnimationFrame(frame);
+    });
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bind() {
+    $("editBtn").addEventListener("click", () => setEditMode(!state.edit));
+    $("panelClose").addEventListener("click", () => setEditMode(false));
+    $("shareBtn").addEventListener("click", showShare);
+    $("shareClose").addEventListener("click", () => { $("shareDialog").hidden = true; });
+    $("shareBackdrop").addEventListener("click", () => { $("shareDialog").hidden = true; });
+    $("copyLinkBtn").addEventListener("click", async () => {
+      const ok = await copyText($("shareText").value);
+      toast(ok ? "链接已复制，发给谁都能拆" : "复制失败，请手动选中");
+    });
+    $("copyAiBtn").addEventListener("click", async () => {
+      const text = aiText() + "\n\n链接：" + $("shareText").value;
+      const ok = await copyText(text);
+      toast(ok ? "已复制给 AI 的说明" : "复制失败");
+    });
+
+    $("soundBtn").addEventListener("click", () => {
+      state.sound = !state.sound;
+      $("soundBtn").setAttribute("aria-pressed", String(state.sound));
+      $("soundBtn").textContent = state.sound ? "🔔" : "🔕";
+      save();
+      if (state.sound) chime(false);
+    });
+
+    $("addTextBtn").addEventListener("click", () => {
+      const text = $("giftText").value.trim();
+      if (!text) { toast("先写点什么吧"); return; }
+      addGift({ type: "text", text, from: $("giftFrom").value.trim(), color: pickedColor });
+      $("giftText").value = "";
+      toast("放好了一个盒子 🎁");
+    });
+
+    $("addEmptyBtn").addEventListener("click", () => {
+      addGift({ type: "empty", color: pickedColor });
+      toast("放好了一个空盒子");
+    });
+
+    $("giftImage").addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      try {
+        const src = await fileToCompressedDataUrl(file);
+        addGift({ type: "image", src, text: $("giftText").value.trim(), from: $("giftFrom").value.trim(), color: pickedColor });
+        $("giftText").value = "";
+        toast("照片已经装进盒子");
+      } catch (_) {
+        toast("这张图片读不出来");
+      }
+    });
+
+    $("deleteSelectedBtn").addEventListener("click", () => {
+      if (!state.selectedId) return;
+      removeGift(state.selectedId);
+      toast("盒子拿走了");
+    });
+
+    $("editSelectedBtn").addEventListener("click", () => {
+      const g = state.gifts.find((x) => x.id === state.selectedId);
+      if (!g || g.type === "image") { toast("图片盒子不能改文字"); return; }
+      $("giftText").value = g.text || "";
+      $("giftFrom").value = g.from || "";
+      $("giftText").focus();
+      toast("改完点「放进盒子」会新增一个；要改原来那个，先删掉它");
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      if (!state.gifts.length) return;
+      if (!confirm("把树下所有盒子都清掉？")) return;
+      state.gifts = [];
+      save();
+      render();
+      toast("树下空了");
+    });
+
+    $("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ greeting: state.greeting, sub: state.sub, gifts: state.gifts }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "christmas-gifts.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.gifts)) state.gifts = data.gifts;
+        if (data.greeting) state.greeting = data.greeting;
+        if (data.sub) state.sub = data.sub;
+        save();
+        render();
+        toast("导入完成");
+      } catch (_) {
+        toast("这个 JSON 读不出来");
+      }
+    });
+
+    $("viewerBackdrop").addEventListener("click", closeGift);
+    $("cardClose").addEventListener("click", closeGift);
+    $("cardNext").addEventListener("click", openNextGift);
+
+    document.addEventListener("keydown", (ev) => {
+      const tag = (ev.target.tagName || "").toLowerCase();
+      const typing = tag === "input" || tag === "textarea";
+      if (ev.key === "Escape") {
+        if (!$("shareDialog").hidden) { $("shareDialog").hidden = true; return; }
+        if (!$("viewer").hidden) { closeGift(); return; }
+        if (state.edit) setEditMode(false);
+        return;
+      }
+      if (typing) return;
+      if (ev.key === "e" || ev.key === "E") setEditMode(!state.edit);
+      if (ev.key === "s" || ev.key === "S") showShare();
+    });
+
+    // 窗口宽度变化比较多时重新排布礼盒
+    let lastWidth = window.innerWidth;
+    window.addEventListener("resize", () => {
+      if (Math.abs(window.innerWidth - lastWidth) < 48) return;
+      lastWidth = window.innerWidth;
+      if (!$("viewer").hidden) return;
+      render();
+    }, { passive: true });
+
+    // 点空白处收起选中
+    document.addEventListener("click", (ev) => {
+      if (!state.edit) return;
+      if (ev.target.closest(".gift") || ev.target.closest(".panel") || ev.target.closest(".toolbar")) return;
+      state.selectedId = null;
+      syncSelectedCard();
+    });
+  }
+
+  /* ---------------- 启动 ---------------- */
+  async function boot() {
+    load();
+    const fromShare = await loadFromHash();
+    if (!fromShare && state.gifts.length === 0) {
+      // 第一次打开：先放几个示例盒子，让人知道怎么玩
+      state.gifts = [
+        { id: newId(), type: "text", color: "red", from: "圣诞老人",
+          text: "这一年辛苦了。\n\n树下的盒子随便拆，拆到空的也别失望——\n有些心意本来就不装在盒子里。",
+          createdAt: Date.now() },
+        { id: newId(), type: "empty", color: "green", createdAt: Date.now() },
+        { id: newId(), type: "text", color: "gold", from: "我",
+          text: "点右上角「编辑」，就能往盒子里写话、放照片。\n写完之后点「分享」，会生成一条链接。",
+          createdAt: Date.now() },
+        { id: newId(), type: "empty", color: "blue", createdAt: Date.now() },
+        { id: newId(), type: "text", color: "cream", from: "留给你的",
+          text: "拆到这里还没走，那你一定是个有耐心的人。\n\n剩下的盒子，慢慢拆。",
+          createdAt: Date.now() },
+        { id: newId(), type: "empty", color: "red", createdAt: Date.now() }
+      ];
+      save();
+    }
+    buildSwatches();
+    render();
+    bind();
+    initSnow();
+    $("soundBtn").setAttribute("aria-pressed", String(state.sound));
+    $("soundBtn").textContent = state.sound ? "🔔" : "🔕";
+    if (fromShare) toast("这棵树是别人送你的");
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
