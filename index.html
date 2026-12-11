@@ -594,6 +594,151 @@
   }
   .share-banner[hidden] { display: none; }
 
+  /* ---------- 拆完之后 ---------- */
+  .finale {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 22px;
+    overflow: hidden;
+  }
+  .finale[hidden] { display: none; }
+  .finale-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(680px 460px at 50% 38%, rgba(246, 201, 100, .16), transparent 65%),
+      radial-gradient(1200px 800px at 50% 50%, rgba(12, 18, 40, .72), rgba(4, 7, 18, .94));
+    backdrop-filter: blur(5px);
+    animation: fade .5s ease;
+  }
+  .finale-inner {
+    position: relative;
+    z-index: 2;
+    width: min(560px, 100%);
+    text-align: center;
+    animation: cardIn .7s cubic-bezier(.2, 1, .3, 1);
+  }
+  .finale-kicker {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+    color: #c9a45c;
+  }
+  .finale-title {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: clamp(42px, 10vw, 82px);
+    line-height: 1.1;
+    margin: 0;
+    color: #fff8e6;
+    text-shadow:
+      0 0 18px rgba(246, 201, 100, .75),
+      0 0 48px rgba(246, 201, 100, .45),
+      0 6px 30px rgba(0, 0, 0, .6);
+    animation: finaleGlow 3.4s ease-in-out infinite;
+  }
+  @keyframes finaleGlow {
+    0%, 100% { text-shadow: 0 0 18px rgba(246,201,100,.7), 0 0 48px rgba(246,201,100,.4), 0 6px 30px rgba(0,0,0,.6); }
+    50% { text-shadow: 0 0 26px rgba(246,201,100,.95), 0 0 72px rgba(246,201,100,.6), 0 6px 30px rgba(0,0,0,.6); }
+  }
+  .finale-note {
+    position: relative;
+    margin: 26px auto 0;
+    width: min(480px, 100%);
+    background: linear-gradient(180deg, #fffefb 0%, #fdf5e4 100%);
+    border: 1px solid #e6d3ae;
+    border-radius: 18px;
+    padding: 30px 26px 22px;
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+    overflow: auto;
+    max-height: 44dvh;
+  }
+  .finale-note::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #b3382c 0 16px, #f6c964 16px 32px);
+    border-radius: 18px 18px 0 0;
+    opacity: .9;
+  }
+  .finale-text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.95;
+    color: #232a3a;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+  }
+  .finale-from {
+    margin: 14px 0 0;
+    text-align: right;
+    font-size: 13px;
+    color: #8a6a2f;
+  }
+  .finale-actions {
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .confetti i {
+    position: absolute;
+    top: -12vh;
+    left: var(--x);
+    width: var(--s);
+    height: calc(var(--s) * .42);
+    background: var(--c);
+    border-radius: 2px;
+    opacity: 0;
+    animation: confettiFall var(--d) linear var(--delay) forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: .95; }
+    100% { transform: translate3d(var(--drift), 118vh, 0) rotate(var(--spin)); opacity: .85; }
+  }
+
+  /* 空树提示 & 已拆进度 */
+  .pile-empty {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -40%);
+    text-align: center;
+    color: #9fb0d4;
+    font-size: 13px;
+    line-height: 1.9;
+    letter-spacing: .04em;
+    width: min(340px, 86%);
+    pointer-events: none;
+  }
+  .pile-empty strong { display: block; color: #ffe9b8; font-size: 15px; margin-bottom: 6px; font-weight: 600; }
+  .progress {
+    margin: 4px 0 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .12em;
+    color: #8f9dbd;
+  }
+  .progress[hidden] { display: none; }
+  .gift.opened .lid { transform: translateY(-7px) rotate(-6deg) scale(.97); opacity: .92; }
+  .gift.opened .box { filter: saturate(.85) brightness(.95); }
+  body.finale-open { overflow: hidden; }
+
   @media (max-width: 640px) {
     .toolbar { left: auto; right: 10px; max-width: calc(100vw - 20px); gap: 6px; }
     .toolbar .btn { padding: 9px 12px; font-size: 12px; }
@@ -697,8 +842,9 @@
   </div>
 
   <div class="pile" id="pile" aria-label="树下的礼盒"></div>
+  <p class="progress" id="progress" hidden></p>
 
-  <p class="tip">
+  <p class="tip" id="tip">
     点一个盒子把它拆开 · <kbd>E</kbd> 编辑 · <kbd>S</kbd> 分享
   </p>
 </div>
@@ -756,6 +902,21 @@
 
     <div class="divider"></div>
 
+    <div class="field">
+      <label for="noteText">拆完所有礼物后的留言</label>
+      <textarea id="noteText" maxlength="800" placeholder="这段话不会装进盒子，只在所有礼物都拆完后出现"></textarea>
+      <p class="hint">它不算礼物，不会出现在盒子里，只放在最后的收尾画面。</p>
+    </div>
+    <div class="field">
+      <label for="noteFrom">留言署名（可选）</label>
+      <input id="noteFrom" type="text" maxlength="40" placeholder="比如：爱你的人" />
+    </div>
+    <div class="row">
+      <button class="btn" id="saveNoteBtn">保存留言</button>
+    </div>
+
+    <div class="divider"></div>
+
     <div class="row">
       <button class="btn" id="clearBtn">清空重来</button>
       <button class="btn" id="importBtn">导入 JSON</button>
@@ -779,6 +940,23 @@
       <button class="btn" id="cardNext">拆下一个 →</button>
     </div>
   </article>
+</div>
+
+<div class="finale" id="finale" hidden>
+  <div class="finale-bg" id="finaleBg"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="finale-inner" role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
+    <p class="finale-kicker">All gifts unwrapped</p>
+    <h2 class="finale-title" id="finaleTitle">圣诞快乐</h2>
+    <div class="finale-note">
+      <p class="finale-text" id="finaleText"></p>
+      <p class="finale-from" id="finaleFrom"></p>
+    </div>
+    <div class="finale-actions">
+      <button class="btn primary" id="finaleClose">收下祝福</button>
+      <button class="btn ghost" id="finaleAgain">再拆一遍</button>
+    </div>
+  </div>
 </div>
 
 <div class="dialog" id="shareDialog" hidden>
@@ -818,11 +996,16 @@
     gifts: [],
     greeting: "圣诞快乐",
     sub: "树下堆着的每一个盒子，都藏着一点心意",
+    note: { text: "", from: "" },
+    opened: new Set(),
+    finaleShown: false,
     edit: false,
     selectedId: null,
     sound: true,
     fromShare: false
   };
+
+  const DEFAULT_NOTE = "礼物都拆完了。\n\n愿你今年也被人好好惦记着，\n愿你想要的东西，都有人悄悄记在心上。";
 
   const $ = (id) => document.getElementById(id);
   const pile = $("pile");
@@ -892,12 +1075,14 @@
 
   function addGift(gift) {
     state.gifts.push(Object.assign({ id: newId(), color: "red", createdAt: Date.now() }, gift));
+    state.finaleShown = false;
     save();
     render();
   }
 
   function removeGift(id) {
     state.gifts = state.gifts.filter((g) => g.id !== id);
+    state.opened.delete(id);
     if (state.selectedId === id) state.selectedId = null;
     save();
     render();
@@ -918,9 +1103,51 @@
     if (state.fromShare) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        gifts: state.gifts, greeting: state.greeting, sub: state.sub, sound: state.sound
+        gifts: state.gifts, greeting: state.greeting, sub: state.sub, sound: state.sound, note: state.note
       }));
     } catch (_) { /* 配额满了就先不管 */ }
+  }
+
+  function hashOf(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function openedKey() {
+    return "xmas-opened-" + hashOf(state.gifts.map((g) => g.id).join("|"));
+  }
+
+  function saveOpened() {
+    try { localStorage.setItem(openedKey(), JSON.stringify([...state.opened])); } catch (_) { /* 忽略 */ }
+  }
+
+  function loadOpened() {
+    try {
+      const raw = localStorage.getItem(openedKey());
+      if (!raw) return;
+      const ids = JSON.parse(raw);
+      const valid = new Set(state.gifts.map((g) => g.id));
+      state.opened = new Set((Array.isArray(ids) ? ids : []).filter((id) => valid.has(id)));
+    } catch (_) { /* 忽略 */ }
+  }
+
+  function allOpened() {
+    return state.gifts.length > 0 && state.gifts.every((g) => state.opened.has(g.id));
+  }
+
+  function updateProgress() {
+    const progress = $("progress");
+    if (!progress) return;
+    if (state.gifts.length > 0 && state.opened.size > 0) {
+      progress.hidden = false;
+      progress.textContent = `已拆 ${state.opened.size} / ${state.gifts.length}`;
+    } else {
+      progress.hidden = true;
+    }
   }
 
   function load() {
@@ -932,6 +1159,9 @@
       if (data.greeting) state.greeting = data.greeting;
       if (data.sub) state.sub = data.sub;
       if (typeof data.sound === "boolean") state.sound = data.sound;
+      if (data.note && typeof data.note === "object") {
+        state.note = { text: String(data.note.text || ""), from: String(data.note.from || "") };
+      }
     } catch (_) { /* 坏数据当空树 */ }
   }
 
@@ -993,7 +1223,7 @@
       const pos = layout[i] || { x: 50, bottom: 0, w: 72, h: 60, rot: 0, z: 1 };
       const p = paletteOf(g.color);
       const btn = document.createElement("button");
-      btn.className = "gift" + (state.edit ? " editable" : "");
+      btn.className = "gift" + (state.edit ? " editable" : "") + (state.opened.has(g.id) ? " opened" : "");
       btn.type = "button";
       btn.dataset.id = g.id;
       btn.style.cssText =
@@ -1020,6 +1250,19 @@
       });
       pile.appendChild(btn);
     });
+
+    if (state.gifts.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "pile-empty";
+      empty.innerHTML = "<strong>树下还空着</strong>点右上角「编辑」，<br>写下第一句话，放进第一个盒子。";
+      pile.appendChild(empty);
+    }
+
+    const progress = $("progress");
+    updateProgress();
+    $("tip").innerHTML = state.gifts.length === 0
+      ? "点右上角「编辑」开始装饰这棵树"
+      : '点一个盒子把它拆开 · <kbd>E</kbd> 编辑 · <kbd>S</kbd> 分享';
   }
 
   /* ---------------- 打开礼物 ---------------- */
@@ -1029,7 +1272,10 @@
     const gift = state.gifts.find((g) => g.id === id);
     if (!gift) return;
     currentOpenId = id;
-    if (btnEl) btnEl.classList.add("open");
+    state.opened.add(id);
+    saveOpened();
+    updateProgress();
+    if (btnEl) { btnEl.classList.add("open", "opened"); }
     chime(gift.type === "empty");
 
     $("cardTitle").textContent =
@@ -1072,15 +1318,73 @@
     $("viewer").hidden = true;
     document.querySelectorAll(".gift.open").forEach((el) => el.classList.remove("open"));
     currentOpenId = null;
+    if (allOpened() && !state.finaleShown) {
+      state.finaleShown = true;
+      setTimeout(showFinale, 320);
+    }
   }
 
   function openNextGift() {
     if (!state.gifts.length) return closeGift();
     const idx = state.gifts.findIndex((g) => g.id === currentOpenId);
-    const next = state.gifts[(idx + 1) % state.gifts.length];
+    const total = state.gifts.length;
+    let next = null;
+    for (let step = 1; step <= total; step++) {
+      const candidate = state.gifts[(idx + step) % total];
+      if (!state.opened.has(candidate.id)) { next = candidate; break; }
+    }
+    if (!next) { closeGift(); return; }
     const btn = pile.querySelector(`.gift[data-id="${next.id}"]`);
     closeGift();
     setTimeout(() => openGift(next.id, btn), 160);
+  }
+
+  /* ---------------- 拆完之后 ---------------- */
+  function buildConfetti() {
+    const box = $("confetti");
+    box.innerHTML = "";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#f6c964", "#e05a4a", "#f3e6cc", "#7bdff2", "#1d7a52", "#ffffff"];
+    const count = window.innerWidth < 600 ? 46 : 84;
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("i");
+      const size = 6 + Math.random() * 8;
+      piece.style.cssText =
+        `--x:${(Math.random() * 100).toFixed(2)}%;` +
+        `--s:${size.toFixed(1)}px;` +
+        `--c:${colors[i % colors.length]};` +
+        `--d:${(2.6 + Math.random() * 2.8).toFixed(2)}s;` +
+        `--delay:${(Math.random() * 1.6).toFixed(2)}s;` +
+        `--drift:${(Math.random() * 160 - 80).toFixed(0)}px;` +
+        `--spin:${(Math.random() * 720 - 360).toFixed(0)}deg`;
+      box.appendChild(piece);
+    }
+  }
+
+  function showFinale() {
+    const text = (state.note.text || "").trim() || DEFAULT_NOTE;
+    $("finaleText").textContent = text;
+    $("finaleFrom").textContent = state.note.from ? "—— " + state.note.from : "";
+    buildConfetti();
+    $("finale").hidden = false;
+    document.body.classList.add("finale-open");
+    chime(false);
+    $("finaleClose").focus({ preventScroll: true });
+  }
+
+  function hideFinale() {
+    $("finale").hidden = true;
+    document.body.classList.remove("finale-open");
+    $("confetti").innerHTML = "";
+  }
+
+  function resetOpened() {
+    state.opened.clear();
+    state.finaleShown = false;
+    try { localStorage.removeItem(openedKey()); } catch (_) { /* 忽略 */ }
+    hideFinale();
+    render();
+    toast("重新开始，慢慢拆");
   }
 
   /* ---------------- 声音 ---------------- */
@@ -1133,6 +1437,10 @@
     $("editBtn").setAttribute("aria-pressed", String(on));
     $("panel").hidden = !on;
     $("panelTitle").textContent = on ? "装饰这棵树" : "";
+    if (on) {
+      $("noteText").value = state.note.text || "";
+      $("noteFrom").value = state.note.from || "";
+    }
     if (!on) {
       state.selectedId = null;
       syncSelectedCard();
@@ -1186,14 +1494,20 @@
         lines.push(`${i + 1}. 空盒子${who}`);
       }
     });
+    const noteText = (state.note.text || "").trim() || DEFAULT_NOTE;
+    lines.push("");
+    lines.push("全部拆完之后，页面上会显示一段收尾留言（它不是礼物，不在任何盒子里）：");
+    lines.push(noteText);
+    if (state.note.from) lines.push("—— " + state.note.from);
     return lines.join("\n");
   }
 
   async function buildShareLink() {
     const payload = {
-      v: 2,
+      v: 3,
       greeting: state.greeting,
       sub: state.sub,
+      note: { text: state.note.text || "", from: state.note.from || "" },
       gifts: state.gifts.map((g) => ({
         id: g.id, type: g.type, color: g.color, text: g.text || "", from: g.from || "",
         src: g.src || "", createdAt: g.createdAt
@@ -1241,6 +1555,9 @@
       state.gifts = data.gifts.filter((g) => g && (g.type === "text" || g.type === "image" || g.type === "empty"));
       state.greeting = data.greeting || state.greeting;
       state.sub = data.sub || state.sub;
+      if (data.note && typeof data.note === "object") {
+        state.note = { text: String(data.note.text || ""), from: String(data.note.from || "") };
+      }
       state.fromShare = true;
       $("shareBanner").hidden = false;
       return true;
@@ -1373,13 +1690,17 @@
       if (!state.gifts.length) return;
       if (!confirm("把树下所有盒子都清掉？")) return;
       state.gifts = [];
+      state.opened.clear();
+      state.finaleShown = false;
+      try { localStorage.removeItem(openedKey()); } catch (_) { /* 忽略 */ }
+      hideFinale();
       save();
       render();
       toast("树下空了");
     });
 
     $("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ greeting: state.greeting, sub: state.sub, gifts: state.gifts }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ greeting: state.greeting, sub: state.sub, note: state.note, gifts: state.gifts }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "christmas-gifts.json";
@@ -1397,6 +1718,11 @@
         if (Array.isArray(data.gifts)) state.gifts = data.gifts;
         if (data.greeting) state.greeting = data.greeting;
         if (data.sub) state.sub = data.sub;
+        if (data.note && typeof data.note === "object") {
+          state.note = { text: String(data.note.text || ""), from: String(data.note.from || "") };
+        }
+        state.opened.clear();
+        state.finaleShown = false;
         save();
         render();
         toast("导入完成");
@@ -1409,10 +1735,19 @@
     $("cardClose").addEventListener("click", closeGift);
     $("cardNext").addEventListener("click", openNextGift);
 
+    $("finaleClose").addEventListener("click", hideFinale);
+    $("finaleAgain").addEventListener("click", resetOpened);
+    $("saveNoteBtn").addEventListener("click", () => {
+      state.note = { text: $("noteText").value.trim(), from: $("noteFrom").value.trim() };
+      save();
+      toast("留言已保存，拆完所有礼物就能看到");
+    });
+
     document.addEventListener("keydown", (ev) => {
       const tag = (ev.target.tagName || "").toLowerCase();
       const typing = tag === "input" || tag === "textarea";
       if (ev.key === "Escape") {
+        if (!$("finale").hidden) { hideFinale(); return; }
         if (!$("shareDialog").hidden) { $("shareDialog").hidden = true; return; }
         if (!$("viewer").hidden) { closeGift(); return; }
         if (state.edit) setEditMode(false);
@@ -1445,31 +1780,18 @@
   async function boot() {
     load();
     const fromShare = await loadFromHash();
-    if (!fromShare && state.gifts.length === 0) {
-      // 第一次打开：先放几个示例盒子，让人知道怎么玩
-      state.gifts = [
-        { id: newId(), type: "text", color: "red", from: "圣诞老人",
-          text: "这一年辛苦了。\n\n树下的盒子随便拆，拆到空的也别失望——\n有些心意本来就不装在盒子里。",
-          createdAt: Date.now() },
-        { id: newId(), type: "empty", color: "green", createdAt: Date.now() },
-        { id: newId(), type: "text", color: "gold", from: "我",
-          text: "点右上角「编辑」，就能往盒子里写话、放照片。\n写完之后点「分享」，会生成一条链接。",
-          createdAt: Date.now() },
-        { id: newId(), type: "empty", color: "blue", createdAt: Date.now() },
-        { id: newId(), type: "text", color: "cream", from: "留给你的",
-          text: "拆到这里还没走，那你一定是个有耐心的人。\n\n剩下的盒子，慢慢拆。",
-          createdAt: Date.now() },
-        { id: newId(), type: "empty", color: "red", createdAt: Date.now() }
-      ];
-      save();
-    }
+    loadOpened();
     buildSwatches();
     render();
     bind();
     initSnow();
     $("soundBtn").setAttribute("aria-pressed", String(state.sound));
     $("soundBtn").textContent = state.sound ? "🔔" : "🔕";
-    if (fromShare) toast("这棵树是别人送你的");
+    if (fromShare) {
+      toast("这棵树是别人送你的");
+    } else if (state.gifts.length === 0) {
+      setTimeout(() => toast("树下还空着，点「编辑」放进第一个盒子"), 900);
+    }
   }
 
   boot();
