@@ -888,7 +888,7 @@
         </label>
         <button class="btn" id="addEmptyBtn">空盒子</button>
       </div>
-      <p class="hint">图片会自动缩小，控制分享链接的长度。</p>
+      <p class="hint">图片会自动压到 720px、优先 WebP，一张大约 20–60 KB。</p>
     </div>
 
     <div class="selected-card" id="selectedCard" hidden>
@@ -981,8 +981,7 @@
   "use strict";
 
   const STORAGE_KEY = "xmas-gifts-v2";
-  const MAX_IMAGE_EDGE = 900;
-  const MAX_LINK_LEN = 60000;
+  const MAX_LINK_LEN = 8000;
 
   const PALETTE = [
     { id: "red",    c1: "#d1493c", c2: "#8e261c", r1: "#f6c964", r2: "#c9902a", label: "红" },
@@ -1462,20 +1461,50 @@
     $("selectedInfo").textContent = `${gift.from || "匿名"}：${label}`;
   }
 
-  async function fileToCompressedDataUrl(file) {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+  let webpChecked = null;
+  function webpSupported() {
+    if (webpChecked !== null) return webpChecked;
+    try {
+      const c = document.createElement("canvas");
+      c.width = 1;
+      c.height = 1;
+      webpChecked = c.toDataURL("image/webp").startsWith("data:image/webp");
+    } catch (_) {
+      webpChecked = false;
+    }
+    return webpChecked;
+  }
+
+  function encodeBitmap(bitmap, maxEdge, type, quality) {
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close && bitmap.close();
-    let url = canvas.toDataURL("image/jpeg", 0.78);
-    if (url.length > 260000) url = canvas.toDataURL("image/jpeg", 0.6);
-    return url;
+    return canvas.toDataURL(type, quality);
+  }
+
+  async function compressImage(file) {
+    const bitmap = await createImageBitmap(file);
+    const useWebp = webpSupported();
+    const ladder = useWebp
+      ? [[720, "image/webp", 0.72, 45000], [640, "image/webp", 0.62, 32000], [560, "image/webp", 0.55, 22000], [480, "image/webp", 0.5, 16000]]
+      : [[720, "image/jpeg", 0.72, 55000], [640, "image/jpeg", 0.62, 40000], [560, "image/jpeg", 0.55, 28000], [480, "image/jpeg", 0.5, 20000]];
+    let best = "";
+    try {
+      for (const [edge, type, q, limit] of ladder) {
+        const url = encodeBitmap(bitmap, edge, type, q);
+        best = url;
+        if (url.length <= limit) break;
+      }
+    } finally {
+      if (bitmap.close) bitmap.close();
+    }
+    return { src: best, kb: Math.round(best.length / 1024) };
   }
 
   /* ---------------- 分享 ---------------- */
@@ -1522,8 +1551,15 @@
     try {
       const link = await buildShareLink();
       $("shareText").value = link;
+      const imgCount = state.gifts.filter((g) => g.type === "image").length;
       const tooLong = link.length > MAX_LINK_LEN;
-      $("shareSize").textContent = `${link.length.toLocaleString()} 个字符` + (tooLong ? " · 太长了，建议减少或压缩图片" : "");
+      const kb = Math.round(link.length / 1024);
+      $("shareSize").textContent =
+        `${link.length.toLocaleString()} 个字符（约 ${kb} KB）· ${imgCount} 张图片` +
+        (tooLong
+          ? " · 太长了，微信/QQ 很可能会截断，建议删掉一两张图片"
+          : " · 长度正常，可以直接发");
+      $("shareSize").style.color = tooLong ? "#ffb4a8" : "#8f9dbd";
       $("shareDialog").hidden = false;
     } catch (e) {
       toast("生成链接失败：" + (e.message || e));
@@ -1662,10 +1698,10 @@
       ev.target.value = "";
       if (!file) return;
       try {
-        const src = await fileToCompressedDataUrl(file);
-        addGift({ type: "image", src, text: $("giftText").value.trim(), from: $("giftFrom").value.trim(), color: pickedColor });
+        const shot = await compressImage(file);
+        addGift({ type: "image", src: shot.src, text: $("giftText").value.trim(), from: $("giftFrom").value.trim(), color: pickedColor });
         $("giftText").value = "";
-        toast("照片已经装进盒子");
+        toast(`照片已压缩到约 ${shot.kb} KB`);
       } catch (_) {
         toast("这张图片读不出来");
       }
